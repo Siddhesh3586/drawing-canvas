@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>ChitraDost — Drawing Canvas | Khali page, tumhari marzi</title>
+<meta name="description" content="ChitraDost is a free in-browser drawing studio: pen, marker, shapes, flood fill, colouring templates, undo/redo, gallery and PNG download. No sign-up, nothing leaves your device.">
+<meta name="theme-color" content="#f4ecdd">
+<meta property="og:title" content="ChitraDost — Drawing Canvas">
+<meta property="og:description" content="Khali page, tumhari marzi. Draw, colour templates, save to your gallery and download as PNG — all in the browser.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f4ecdd'/%3E%3Cpath d='M14 46c10-2 8-18 18-20 8-2 10 8 18 6' fill='none' stroke='%23c8552e' stroke-width='6' stroke-linecap='round'/%3E%3Ccircle cx='46' cy='16' r='6' fill='%2317635d'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<div class="glow glow-a" aria-hidden="true"></div>
+<div class="glow glow-b" aria-hidden="true"></div>
+
+<header class="topbar reveal">
+  <a class="brand" href="#" aria-label="ChitraDost home">
+    <span class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 64 64"><path d="M12 48c11-2 9-20 20-22 9-2 11 9 20 7" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><circle cx="48" cy="15" r="6" fill="#17635d"/></svg>
+    </span>
+    <span class="brand-text"><strong>Chitra<em>Dost</em></strong><small>drawing studio</small></span>
+  </a>
+  <div class="top-actions">
+    <button id="undoBtn" class="icon-btn" type="button" aria-label="Undo (Ctrl+Z)" title="Undo (Ctrl+Z)">↩</button>
+    <button id="redoBtn" class="icon-btn" type="button" aria-label="Redo (Ctrl+Y)" title="Redo (Ctrl+Y)">↪</button>
+    <button id="clearBtn" class="btn btn-ghost" type="button">Saaf karo</button>
+    <button id="saveBtn" class="btn btn-soft" type="button">Gallery mein save</button>
+    <button id="downloadBtn" class="btn btn-primary" type="button">PNG download ↓</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero reveal">
+    <p class="eyebrow">✎ &nbsp;No sign-up · No upload · Sirf tum aur page</p>
+    <h1>Khali page,<br><span class="stroke-word">tumhari marzi.</span></h1>
+    <p class="sub">Pen uthao, rang chuno, aur kuch bhi banao — doodle, poster, ya bachpan wali drawing. Sab kuch isi browser mein banta hai, autosave ke saath.</p>
+    <div class="hero-stats" aria-label="Your drawing stats">
+      <div class="hstat"><b id="statStrokes">0</b><span>strokes</span></div>
+      <div class="hstat"><b id="statColors">0</b><span>rang use hue</span></div>
+      <div class="hstat"><b id="statSaved">0</b><span>gallery mein</span></div>
+    </div>
+  </section>
+
+  <section class="studio reveal" aria-label="Drawing studio">
+    <nav class="toolbar" aria-label="Drawing tools">
+      <button class="tool is-active" type="button" data-tool="pen" aria-pressed="true"><span aria-hidden="true">✎</span>Pen<kbd>B</kbd></button>
+      <button class="tool" type="button" data-tool="marker" aria-pressed="false"><span aria-hidden="true">🖍</span>Marker<kbd>M</kbd></button>
+      <button class="tool" type="button" data-tool="eraser" aria-pressed="false"><span aria-hidden="true">⌫</span>Eraser<kbd>E</kbd></button>
+      <button class="tool" type="button" data-tool="line" aria-pressed="false"><span aria-hidden="true">╱</span>Line<kbd>L</kbd></button>
+      <button class="tool" type="button" data-tool="rect" aria-pressed="false"><span aria-hidden="true">▭</span>Box<kbd>R</kbd></button>
+      <button class="tool" type="button" data-tool="circle" aria-pressed="false"><span aria-hidden="true">○</span>Gola<kbd>O</kbd></button>
+      <button class="tool" type="button" data-tool="fill" aria-pressed="false"><span aria-hidden="true">🪣</span>Bharo<kbd>F</kbd></button>
+    </nav>
+
+    <div class="stage-col">
+      <div class="paper paper-cream" id="paper">
+        <span class="tape tape-l" aria-hidden="true"></span>
+        <span class="tape tape-r" aria-hidden="true"></span>
+        <canvas id="board" width="1200" height="900" aria-label="Drawing canvas. Use mouse, touch or stylus to draw."></canvas>
+        <div class="hint" id="hint" aria-hidden="true">
+          <span class="hint-pen">✎</span>
+          <p>Yahan kuch banao…<br><small>mouse, ungli ya stylus — jo marzi</small></p>
+        </div>
+        <div class="brush-cursor" id="brushCursor" aria-hidden="true"></div>
+      </div>
+      <p class="stage-note"><span id="autosaveNote">Autosave on hai — page band karke aao, drawing yahin milegi.</span>
+      <span class="keys">Shortcuts: <kbd>B</kbd> pen · <kbd>E</kbd> eraser · <kbd>[</kbd><kbd>]</kbd> size · <kbd>Ctrl+Z</kbd> undo</span></p>
+    </div>
+
+    <aside class="panel" aria-label="Colours and settings">
+      <div class="panel-block">
+        <h2>Rang <span class="current-dot" id="currentDot" aria-hidden="true"></span></h2>
+        <div class="swatches" id="swatches" role="group" aria-label="Colour palette"></div>
+        <div class="custom-row">
+          <label class="custom-color">Apna rang
+            <input type="color" id="customColor" value="#c8552e" aria-label="Pick a custom colour">
+          </label>
+          <span class="hex" id="hexLabel">#C8552E</span>
+        </div>
+        <div class="recent" id="recentRow" hidden>
+          <span>Haal ke rang</span>
+          <div class="recent-dots" id="recentDots"></div>
+        </div>
+      </div>
+
+      <div class="panel-block">
+        <h2>Brush</h2>
+        <label class="slider-row"><span>Motaai</span><b id="sizeLabel">6 px</b></label>
+        <input type="range" id="sizeRange" min="2" max="64" value="6" step="1" aria-label="Brush size">
+        <div class="size-preview"><span id="sizeDot"></span></div>
+        <label class="slider-row"><span>Gahraai (opacity)</span><b id="opacityLabel">100%</b></label>
+        <input type="range" id="opacityRange" min="10" max="100" value="100" step="5" aria-label="Brush opacity">
+      </div>
+
+      <div class="panel-block">
+        <h2>Paper</h2>
+        <div class="paper-picker" id="paperPicker" role="group" aria-label="Paper style">
+          <button type="button" data-paper="cream" class="is-active" aria-pressed="true"><i class="pp pp-cream"></i>Cream</button>
+          <button type="button" data-paper="white" aria-pressed="false"><i class="pp pp-white"></i>Safed</button>
+          <button type="button" data-paper="grid" aria-pressed="false"><i class="pp pp-grid"></i>Grid</button>
+          <button type="button" data-paper="dots" aria-pressed="false"><i class="pp pp-dots"></i>Bindu</button>
+          <button type="button" data-paper="chalk" aria-pressed="false"><i class="pp pp-chalk"></i>Blackboard</button>
+        </div>
+      </div>
+
+      <div class="panel-block">
+        <h2>Rang bharne ke liye <small>templates</small></h2>
+        <div class="templates">
+          <button type="button" data-template="mandala">❀ Mandala</button>
+          <button type="button" data-template="ghar">⌂ Ghar + sooraj</button>
+          <button type="button" data-template="phool">✿ Phool</button>
+          <button type="button" data-template="rocket">➤ Rocket</button>
+        </div>
+        <p class="panel-note">Template page par aa jayega — pasand na aaye toh Undo dabao, purani drawing wapas.</p>
+      </div>
+    </aside>
+  </section>
+
+  <section class="gallery reveal" aria-label="Saved gallery">
+    <div class="gallery-head">
+      <h2>Tumhari gallery</h2>
+      <p>Isi device par save hoti hai (browser storage). Kahin upload nahi hoti.</p>
+    </div>
+    <div class="gallery-grid" id="galleryGrid"></div>
+    <div class="empty" id="galleryEmpty">
+      <span aria-hidden="true">🖼</span>
+      <p><strong>Abhi khali hai.</strong><br>Drawing banao aur “Gallery mein save” dabao — yahan dikhegi.</p>
+    </div>
+  </section>
+
+  <footer class="foot reveal">
+    <p><strong>ChitraDost</strong> — khali page, tumhari marzi. Drawing, autosave aur gallery sirf tumhare browser mein rehte hain.</p>
+  </footer>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="script.js"></script>
+</body>
+</html>
