@@ -424,7 +424,7 @@
   $("downloadBtn").addEventListener("click", function () {
     var a = document.createElement("a");
     a.href = composite(1600).toDataURL("image/png");
-    a.download = "chitradost-" + new Date().toISOString().slice(0, 10) + ".png";
+    a.download = "sketchlab-" + new Date().toISOString().slice(0, 10) + ".png";
     document.body.appendChild(a); a.click(); a.remove();
     toast("PNG download ho gaya 🎨");
   });
@@ -470,7 +470,7 @@
       card.querySelector(".g-dl").addEventListener("click", function () {
         var a = document.createElement("a");
         a.href = item.full;
-        a.download = "chitradost-gallery-" + (i + 1) + ".png";
+        a.download = "sketchlab-gallery-" + (i + 1) + ".png";
         document.body.appendChild(a); a.click(); a.remove();
       });
       card.querySelector(".g-del").addEventListener("click", function () {

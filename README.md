@@ -1,4 +1,4 @@
-# ChitraDost — Drawing Canvas
+# SketchLab — Drawing Canvas
 
 **Khali page, tumhari marzi.** A free in-browser drawing studio — no sign-up, no uploads, everything stays on your device.
 
